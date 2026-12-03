@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="framex" content="etoframebrowserdolbaebanesait">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Onest:wght@100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="header">
+        <button class="defbutton" id="back">
+            <svg width="13" height="7" viewBox="0 0 13 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12.707 3.35352L0.707031 3.35352M3.70703 0.353516L0.707031 3.35352L3.70703 6.35352" stroke="#616161"/>
+            </svg>
+        </button>
+        <button class="defbutton" id="next">
+            <svg width="13" height="7" viewBox="0 0 13 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 3.35352L12 3.35352M9 6.35352L12 3.35352L9 0.353516" stroke="#616161"/>
+            </svg>
+        </button>
+        <button class="defbutton" id="reload">
+            <svg width="13" height="15" viewBox="0 0 13 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12.5 7.6538C12.5 10.9675 9.81371 13.6538 6.5 13.6538C3.18629 13.6538 0.5 10.9675 0.5 7.6538C0.5 4.34009 3.18629 1.6538 6.5 1.6538C8.02167 1.6538 9.41104 2.22026 10.4687 3.1538M7.5 4.15381L10.4687 3.1538L9.5 0.153809" stroke="#9D9D9D"/>
+            </svg>
+        </button>
+        <button class="defbutton" id="home">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <mask id="stroke0_244_118" fill="white">
+                    <path d="M0 7.58601V5.69244C0 5.13425 0.233275 4.60145 0.643439 4.22284L4.64344 0.53053C5.40956 -0.176661 6.59044 -0.176661 7.35656 0.53053L11.3566 4.22284C11.7667 4.60145 12 5.13425 12 5.69244V7.58601V9.27832C12 10.3829 11.1046 11.2783 10 11.2783H8.5C7.67157 11.2783 7 10.6067 7 9.77832V9.27832C7 8.72604 6.55228 8.27832 6 8.27832C5.44772 8.27832 5 8.72604 5 9.27832V9.77832C5 10.6067 4.32843 11.2783 3.5 11.2783H2C0.89543 11.2783 0 10.3829 0 9.27832V7.58601Z"/>
+                </mask>
+                <path d="M0 5.69244V7.58601V9.27832C0 10.3829 0.89543 11.2783 2 11.2783H3.5C4.32843 11.2783 5 10.6067 5 9.77832V9.27832C5 8.72604 5.44772 8.27832 6 8.27832C6.55228 8.27832 7 8.72604 7 9.27832V9.77832C7 10.6067 7.67157 11.2783 8.5 11.2783H10C11.1046 11.2783 12 10.3829 12 9.27832V7.58601V5.69244C12 5.13425 11.7667 4.60145 11.3566 4.22284L7.35656 0.53053C6.59044 -0.176661 5.40956 -0.176661 4.64344 0.53053L0.643439 4.22284C0.233275 4.60145 0 5.13425 0 5.69244Z" stroke-width="2" stroke="#9D9D9D" mask="url(#stroke0_244_118)"/>
+            </svg>
+        </button>
+        <div class="urlpanel">
+            <button class="defbutton" id="urlsettings">
+                <svg width="14" height="13" viewBox="0 0 14 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12.707 9.35352H0.707031M3.70703 6.35352L0.707031 9.35352L3.70703 12.3535" stroke="#9D9D9D"/>
+                    <path d="M0.707031 3.35352L12.707 3.35352M9.70703 6.35352L12.707 3.35352L9.70703 0.353516" stroke="#9D9D9D"/>
+                </svg>
+            </button>
+            <button class="defbutton hidden" id="guard">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2.7759 0.5H2.5C1.39543 0.5 0.5 1.39543 0.5 2.5V8.66667C0.5 9.47407 0.985473 10.2023 1.73076 10.5128L5.73071 12.1795C6.22302 12.3846 6.77686 12.3846 7.26917 12.1795L11.2692 10.5128C12.0145 10.2023 12.5 9.47407 12.5 8.66666V2.5C12.5 1.39543 11.6046 0.5 10.5 0.5H10.2241C9.75623 0.5 9.30316 0.664032 8.94373 0.963557L7.78037 1.93303C7.03868 2.5511 5.96132 2.5511 5.21963 1.93303L4.05627 0.963557C3.69684 0.664032 3.24377 0.5 2.7759 0.5Z" stroke="#9D9D9D"/>
+                </svg>
+            </button>
+            <button class="defbutton" id="nonguard">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M11.2176 10.5343L6.5 6.17969L1.03669 1.13664M11.2176 10.5343L7.26917 12.1795C6.77686 12.3846 6.22302 12.3846 5.73071 12.1795L1.73076 10.5128C0.985473 10.2023 0.5 9.47407 0.5 8.66667V2.5C0.5 1.97314 0.703723 1.49386 1.03669 1.13664M11.2176 10.5343L11.2692 10.5128C12.0145 10.2023 12.5 9.47407 12.5 8.66666V2.5C12.5 1.39543 11.6046 0.5 10.5 0.5H10.2241C9.75623 0.5 9.30316 0.664032 8.94373 0.963557L7.78037 1.93303C7.03868 2.5511 5.96132 2.5511 5.21963 1.93303L4.05627 0.963557C3.69684 0.664032 3.24377 0.5 2.7759 0.5H2.5C1.92229 0.5 1.4018 0.744941 1.03669 1.13664M11.2176 10.5343L1.03669 1.13664" stroke="#9D9D9D"/>
+                </svg>
+            </button>
+            <div class="urltext">
+                <input type="url" name="url" id="urlinput" class="hidden">
+                <p class="domain" id="domain">
+                    frame://home
+                </p>
+                <p class="nexturl" id="nexturl">
+                </p>
+            </div>
+        </div>
+        <button class="defbutton" id="new">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 6H12" stroke="#9D9D9D"/>
+                <path d="M6 12L6 0" stroke="#9D9D9D"/>
+            </svg>
+        </button>
+        <button class="defbutton" id="downloads">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0.5 9V10C0.5 11.1046 1.39543 12 2.5 12H10.5C11.6046 12 12.5 11.1046 12.5 10V9M6.5 0V9M3.5 6L6.5 9L9.5 6" stroke="#9D9D9D"/>
+            </svg>
+        </button>
+        <button class="defbutton" id="settings">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <mask id="stroke0_244_88" fill="white">
+                    <path d="M10.5 0H1.5C0.671573 0 0 0.671573 0 1.5C0 2.32843 0.671573 3 1.5 3H10.5C11.3284 3 12 2.32843 12 1.5C12 0.671573 11.3284 0 10.5 0Z"/>
+                    <path d="M1.5 12H10.5C11.3284 12 12 11.3284 12 10.5C12 9.67157 11.3284 9 10.5 9H1.5C0.671573 9 0 9.67157 0 10.5C0 11.3284 0.671573 12 1.5 12Z"/>
+                    <path d="M10.5 7.5H1.5C0.671573 7.5 0 6.82843 0 6C0 5.17157 0.671573 4.5 1.5 4.5H10.5C11.3284 4.5 12 5.17157 12 6C12 6.82843 11.3284 7.5 10.5 7.5Z"/>
+                </mask>
+                <path d="M1.5 0H10.5C11.3284 0 12 0.671573 12 1.5C12 2.32843 11.3284 3 10.5 3H1.5C0.671573 3 0 2.32843 0 1.5C0 0.671573 0.671573 0 1.5 0ZM10.5 12H1.5C0.671573 12 0 11.3284 0 10.5C0 9.67157 0.671573 9 1.5 9H10.5C11.3284 9 12 9.67157 12 10.5C12 11.3284 11.3284 12 10.5 12ZM1.5 7.5H10.5C11.3284 7.5 12 6.82843 12 6C12 5.17157 11.3284 4.5 10.5 4.5H1.5C0.671573 4.5 0 5.17157 0 6C0 6.82843 0.671573 7.5 1.5 7.5Z" stroke-width="2" stroke="#9D9D9D" mask="url(#stroke0_244_88)"/>
+            </svg>
+        </button>
+        <button class="defbutton" id="minimize">
+            <svg width="12" height="1" viewBox="0 0 12 1" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 0.5H12" stroke="#9D9D9D"/>
+            </svg>
+        </button>
+        <button class="defbutton" id="maximize">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="0.5" y="0.5" width="11" height="11" rx="1.5" stroke="#9D9D9D"/>
+            </svg>
+        </button>
+        <button class="defbutton hidden" id="maximized">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <mask id="stroke0_247_160" fill="white">
+                    <path d="M11.5 13.5H3.5C2.39543 13.5 1.5 12.6046 1.5 11.5V3.5C1.5 2.39543 2.39543 1.5 3.5 1.5C3.5 0.671573 4.17157 0 5 0H13C14.1046 0 15 0.895431 15 2V10C15 10.8284 14.3284 11.5 13.5 11.5C13.5 12.6046 12.6046 13.5 11.5 13.5Z"/>
+                </mask>
+                <path d="M8.5 2V2.5H11V2V1.5H8.5V2ZM13 4H12.5V10.5H13H13.5V4H13ZM13.3536 11.3536L13 11.7071L13.1464 11.8536L13.5 11.5L13.8536 11.1464L13.7071 11L13.3536 11.3536ZM4.70711 2V2.5H8.5V2V1.5H4.70711V2ZM3.5 1.5L3.14645 1.85355C3.56036 2.26747 4.12175 2.5 4.70711 2.5V2V1.5C4.38696 1.5 4.07993 1.37282 3.85355 1.14645L3.5 1.5ZM11 2V2.5C11.8284 2.5 12.5 3.17157 12.5 4H13H13.5C13.5 2.61929 12.3807 1.5 11 1.5V2ZM13 10.5H12.5C12.5 10.9528 12.6799 11.387 13 11.7071L13.3536 11.3536L13.7071 11C13.5745 10.8674 13.5 10.6875 13.5 10.5H13ZM13.5 11.5V10.5H12.5V11.5H13.5ZM3.5 1.5V2.5H4.5V1.5H3.5ZM11.5 13.5V12.5H3.5V13.5V14.5H11.5V13.5ZM1.5 11.5H2.5V3.5H1.5H0.5V11.5H1.5ZM15 2H14V10H15H16V2H15ZM5 0V1H13V0V-1H5V0ZM3.5 1.5H4.5C4.5 1.22386 4.72386 1 5 1V0V-1C3.61929 -1 2.5 0.119288 2.5 1.5H3.5ZM15 10H14C14 10.2761 13.7761 10.5 13.5 10.5V11.5V12.5C14.8807 12.5 16 11.3807 16 10H15ZM3.5 13.5V12.5C2.94772 12.5 2.5 12.0523 2.5 11.5H1.5H0.5C0.5 13.1569 1.84315 14.5 3.5 14.5V13.5ZM11.5 13.5V14.5C13.1569 14.5 14.5 13.1569 14.5 11.5H13.5H12.5C12.5 12.0523 12.0523 12.5 11.5 12.5V13.5ZM15 2H16C16 0.343146 14.6569 -1 13 -1V0V1C13.5523 1 14 1.44772 14 2H15ZM1.5 3.5H2.5C2.5 2.94772 2.94772 2.5 3.5 2.5V1.5V0.5C1.84315 0.5 0.5 1.84315 0.5 3.5H1.5Z" fill="#9D9D9D" mask="url(#stroke0_247_160)"/>
+            </svg>
+        </button>
+        <button class="defbutton" id="close">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0.353516 12.3535L6.35352 6.35352M6.35352 6.35352L12.3535 0.353516M6.35352 6.35352L0.353516 0.353516M6.35352 6.35352L12.3535 12.3535" stroke="#9D9D9D"/>
+            </svg>
+        </button>
+    </div>
+    <div class="browse"></div>
+    <div class="vkrl">
+        <button class="defbutton" id="upp">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 12.5H10C11.1046 12.5 12 11.6046 12 10.5V2.5C12 1.39543 11.1046 0.5 10 0.5H9M0 6.5L9 6.5M6 9.5L9 6.5L6 3.5" stroke="#9D9D9D"/>
+            </svg>
+        </button>
+        <button class="defbutton hidden" id="downn">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3.5 0.5L2.5 0.5C1.39543 0.5 0.5 1.39543 0.5 2.5V10.5C0.5 11.6046 1.39543 12.5 2.5 12.5H3.5M12.5 6.5H3.5M6.5 3.5L3.5 6.5L6.5 9.5" stroke="#9D9D9D"/>
+            </svg>
+        </button>
+        <div class="vkl">
+            <img class="icon" src="x.png">
+            <p>Vexikoff - DEV</p>
+        </div>
+    </div>
+    <script src="mvcn.js"></script>
+</body>
+</html>

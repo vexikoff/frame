@@ -1,0 +1,39 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    height: auto;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: "Onest", "Inter", sans-serif;
+}
+
+.ctx {
+    background-color: transparent;
+    flex-direction: column;
+    font-family: "Inter", sans-serif;
+    color: #9D9D9D;
+    border-radius: 12px;
+    overflow: hidden;
+    gap: 2px;
+    width: auto;
+    height: auto;
+    display: flex;
+    max-width: 192px;
+
+    button {
+        border: none;
+        background-color: #151515;
+        text-align: left;
+        padding: 8px 8px;
+        color: #e3e3e3;
+        border-radius: 4px;
+
+        &:hover {
+            background-color: #191919;
+        }
+    }
+}
