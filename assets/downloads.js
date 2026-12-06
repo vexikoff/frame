@@ -1,5 +1,7 @@
 const q = (id) => document.getElementById(id);
 const ds = q('ds');
+const em = ds.querySelector('p');
+const mp = new Map();
 
 const fb = (n) => {
     if (!n) return '0 B';
@@ -13,33 +15,87 @@ const fb = (n) => {
     return Math.round(v * 10) / 10 + ' ' + u[i];
 };
 
-const ld = () => sapi.dlget().then((r) => {
-    ds.innerHTML = '';
-    if (!r || !r.length) {
-        ds.textContent = 'No downloads';
-        return;
-    }
-    r.forEach((x) => {
-        const d = document.createElement('div');
-        const p = document.createElement('p');
-        p.textContent = (x.name || x.url) + ' - ' + x.st + ' ' + Math.round((x.pr || 0) * 100) + '% ' + fb(x.rb) + ' / ' + fb(x.tb) + ' ' + (x.ti || '');
-        const c = document.createElement('button');
-        c.type = 'button';
-        c.textContent = 'Cancel';
-        c.onclick = () => sapi.dlcnc(x.id).then(ld);
-        const s = document.createElement('button');
-        s.type = 'button';
-        s.textContent = 'Show';
-        s.onclick = () => sapi.dlshw(x.id);
-        d.appendChild(p);
-        d.appendChild(c);
-        d.appendChild(s);
-        ds.appendChild(d);
+const pc = (x) => {
+    if (!x.tb || x.tb <= 0) return 0;
+    return Math.round((x.rb / x.tb) * 100);
+};
+
+const mksvg = () => {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('width', '12');
+    s.setAttribute('height', '12');
+    s.setAttribute('viewBox', '0 0 7 7');
+    s.setAttribute('fill', 'none');
+    s.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', 'M0.353516 6.35352L3.35352 3.35352M3.35352 3.35352L6.35352 0.353516M3.35352 3.35352L0.353516 0.353516M3.35352 3.35352L6.35352 6.35352');
+    p.setAttribute('stroke', '#9D9D9D');
+    s.appendChild(p);
+    return s;
+};
+
+const mk = (x) => {
+    const s = document.createElement('div');
+    s.className = 'setting';
+    const r = document.createElement('div');
+    r.className = 'row';
+    const ic = document.createElement('img');
+    ic.className = 'icon';
+    ic.src = 'logo.png';
+    ic.alt = '';
+    const nm = document.createElement('p');
+    const pr = document.createElement('p');
+    const xr = document.createElement('div');
+    xr.className = 'xrow';
+    const cn = document.createElement('button');
+    cn.className = 'defbutton close';
+    cn.type = 'button';
+    cn.appendChild(mksvg());
+    cn.onclick = () => sapi.dldel(x.id).then(ld);
+    const sh = document.createElement('button');
+    sh.className = 'defbutton';
+    sh.type = 'button';
+    sh.textContent = 'Show';
+    sh.onclick = () => sapi.dlshw(x.id);
+    xr.appendChild(cn);
+    xr.appendChild(sh);
+    r.appendChild(ic);
+    r.appendChild(nm);
+    r.appendChild(pr);
+    r.appendChild(xr);
+    s.appendChild(r);
+    return { s: s, nm: nm, pr: pr };
+};
+
+const upd = (n, x) => {
+    n.nm.textContent = x.name || x.url;
+    n.pr.textContent = pc(x) + '% ' + fb(x.rb) + ' / ' + (x.tb > 0 ? fb(x.tb) : '?');
+};
+
+const ld = () => sapi.dlget().then((list) => {
+    const arr = list || [];
+    const keep = new Set();
+    arr.forEach((x) => {
+        keep.add(x.id);
+        const n = mp.get(x.id);
+        if (n) upd(n, x);
+        else {
+            const nn = mk(x);
+            mp.set(x.id, nn);
+            ds.appendChild(nn.s);
+            upd(nn, x);
+        }
     });
+    mp.forEach((n, id) => {
+        if (!keep.has(id)) {
+            n.s.remove();
+            mp.delete(id);
+        }
+    });
+    if (em) em.classList.toggle('hidden', arr.length > 0);
 }).catch(() => {
-    ds.textContent = 'No downloads';
+    if (em) em.classList.remove('hidden');
 });
 
 ld();
-
 setInterval(ld, 700);

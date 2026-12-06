@@ -27,6 +27,24 @@ body {
   width: 100%;
   height: 100%;
 }
+.main::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+.main::-webkit-scrollbar-track {
+  background: transparent;
+}
+.main::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
+  border-radius: 99px;
+  border: 4px solid transparent;
+  background-clip: padding-box;
+}
+.main::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.32);
+  background-clip: padding-box;
+}
 
 h1 {
   margin-bottom: 8px;
@@ -36,6 +54,30 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+#ds::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+#ds::-webkit-scrollbar-track {
+  background: transparent;
+}
+#ds::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
+  border-radius: 99px;
+  border: 4px solid transparent;
+  background-clip: padding-box;
+}
+#ds::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.32);
+  background-clip: padding-box;
+}
+
+.xrow {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
 }
 
 img {
@@ -73,6 +115,10 @@ button {
 }
 button:hover {
   background-color: rgba(44, 44, 44, 0.75);
+}
+button.close {
+  width: 26px;
+  min-width: 26px;
 }
 
 .hidden {

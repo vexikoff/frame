@@ -32,6 +32,9 @@ $('close').onclick = () => frame.close();
 $('settings').onclick = () => frame.setopen();
 $('new').onclick = () => add(start);
 
+const dwn = $('downlx');
+if (dwn) dwn.onclick = () => frame.popopen();
+
 frame.ismax().then(set);
 frame.onmax(set);
 
@@ -239,7 +242,11 @@ const del = (tab) => {
 
 $('back').onclick = () => act && act.wv.canGoBack() && act.wv.goBack();
 $('next').onclick = () => act && act.wv.canGoForward() && act.wv.goForward();
-$('reload').onclick = () => act && act.wv.reload();
+$('reload').onclick = () => {
+    if (!act) return;
+    act.wv.stop();
+    act.wv.reload();
+};
 $('home').onclick = () => act && act.wv.loadURL(start);
 
 const open = () => {

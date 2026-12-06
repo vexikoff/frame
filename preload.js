@@ -6,6 +6,7 @@ cb.exposeInMainWorld('frame', {
     close: () => ipc.send('close'),
     ismax: () => ipc.invoke('ismax'),
     setopen: () => ipc.send('setopen'),
+    popopen: () => ipc.send('popopen'),
     ctxact: (id) => ipc.send('ctxact', id),
     newwin: () => ipc.send('setnewwin'),
     onctxopen: (fn) => {

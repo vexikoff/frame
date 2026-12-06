@@ -15,6 +15,8 @@ const pg = {
     aboutx: 'aboutx.html'
 };
 
+const plumb = 'html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}.ctxc{position:fixed!important;top:0;left:0;margin:0!important;width:max-content!important}@keyframes ctxout{from{opacity:1;filter:blur(0)}to{opacity:0;filter:blur(24px)}}.ctxc.out{animation:ctxout .16s cubic-bezier(.333333,.333333,.333333,1) forwards;pointer-events:none}';
+
 const det = `(() => {
     const sheets = [];
     for (let i = 0; i < document.styleSheets.length; i++) sheets.push(document.styleSheets[i]);
@@ -52,6 +54,8 @@ const hf = () => path.join(app.getPath('userData'), 'history.json');
 
 let harr = [];
 let hon = false;
+let aon = false;
+let dlp = '';
 let htm = null;
 let hid = 0;
 const hc = {};
@@ -65,8 +69,12 @@ const hld = () => {
     try {
         const s = JSON.parse(fs.readFileSync(sf(), 'utf8'));
         hon = !!s.history;
+        aon = !!s.ask;
+        dlp = s.downloads ? s.downloads : '';
     } catch {
         hon = false;
+        aon = false;
+        dlp = '';
     }
 };
 
@@ -118,11 +126,15 @@ let cp = null;
 let cit = [];
 let cx = 0;
 let cy = 0;
+let cex = false;
 
 let sw = null;
 let so = null;
 let sx = 0;
 let sy = 0;
+
+let pw = null;
+let po = null;
 
 const dc = () => {
     const w = cw;
@@ -131,13 +143,39 @@ const dc = () => {
     cp = null;
     ci = 0;
     cit = [];
+    cex = false;
     if (w && !w.isDestroyed()) w.destroy();
+};
+
+const cc = (force) => {
+    const w = cw;
+    if (!w || w.isDestroyed()) {
+        dc();
+        return;
+    }
+    if (force) {
+        dc();
+        return;
+    }
+    if (cex) return;
+    cex = true;
+    w.webContents.send('ctxexit');
+    setTimeout(() => {
+        if (cw === w) dc();
+    }, 260);
 };
 
 const ds = () => {
     const w = sw;
     sw = null;
     so = null;
+    if (w && !w.isDestroyed()) w.destroy();
+};
+
+const dp = () => {
+    const w = pw;
+    pw = null;
+    po = null;
     if (w && !w.isDestroyed()) w.destroy();
 };
 
@@ -204,7 +242,8 @@ const oc = (gwc, params) => {
     const p = screen.getCursorScreenPoint();
 
     ds();
-    dc();
+    dp();
+    cc(true);
 
     co = host;
     ci = gwc.id;
@@ -212,6 +251,7 @@ const oc = (gwc, params) => {
     cit = bi(gwc, params);
     cx = p.x;
     cy = p.y;
+    cex = false;
 
     cw = new bw({
         width: 480,
@@ -237,13 +277,17 @@ const oc = (gwc, params) => {
     });
 
     cw.loadFile(path.join(root, 'assets', 'context.html'));
-    cw.on('blur', () => dc());
+    cw.webContents.once('did-finish-load', () => {
+        if (!cw || cw.isDestroyed()) return;
+        cw.webContents.insertCSS(plumb).catch(() => {});
+    });
+    cw.on('blur', () => cc());
 };
 
 const da = async (id) => {
     const wc = wcx.fromId(ci);
     const o = co;
-    if (!wc || wc.isDestroyed()) { dc(); return; }
+    if (!wc || wc.isDestroyed()) { cc(true); return; }
     if (id === 'back') { if (wc.navigationHistory) wc.navigationHistory.goBack(); }
     else if (id === 'forward') { if (wc.navigationHistory) wc.navigationHistory.goForward(); }
     else if (id === 'reload') wc.reload();
@@ -256,19 +300,19 @@ const da = async (id) => {
     else if (id === 'openlink' && cp && cp.linkURL) wc.loadURL(cp.linkURL);
     else if (id === 'openlinktab' && cp && cp.linkURL) {
         const u = cp.linkURL;
-        dc();
+        cc();
         if (o && !o.isDestroyed()) o.webContents.send('openurl', u, false);
         return;
     }
     else if (id === 'openlinkwin' && cp && cp.linkURL) {
         const u = cp.linkURL;
-        dc();
+        cc();
         mk(u);
         return;
     }
     else if (id === 'openimagetab' && cp && cp.srcURL) {
         const u = cp.srcURL;
-        dc();
+        cc();
         if (o && !o.isDestroyed()) o.webContents.send('openurl', u, false);
         return;
     }
@@ -283,7 +327,7 @@ const da = async (id) => {
     }
     else if (id === 'saveimage' && cp && cp.srcURL) wc.downloadURL(cp.srcURL);
     else if (id === 'inspect' && cp) wc.inspectElement(cp.x, cp.y);
-    dc();
+    cc();
 };
 
 const os = (host) => {
@@ -291,7 +335,7 @@ const os = (host) => {
 
     const p = screen.getCursorScreenPoint();
 
-    dc();
+    cc(true);
     ds();
 
     so = host;
@@ -313,7 +357,7 @@ const os = (host) => {
         focusable: true,
         parent: host,
         webPreferences: {
-            preload: path.join(root, 'assets', 'ctsxpl.js'),
+            preload: path.join(root, 'assets', 'ctxspl.js'),
             contextIsolation: true,
             nodeIntegration: false,
             sandbox: true,
@@ -330,6 +374,55 @@ const os = (host) => {
 
     sw.loadFile(path.join(root, 'assets', 'contextsettings.html'));
     sw.on('blur', () => ds());
+};
+
+const op = (host) => {
+    if (!host || host.isDestroyed()) return;
+    if (pw && !pw.isDestroyed()) return;
+
+    po = host;
+
+    pw = new bw({
+        width: 480,
+        height: 640,
+        x: 0,
+        y: 0,
+        show: false,
+        frame: false,
+        transparent: true,
+        backgroundColor: '#00000000',
+        resizable: false,
+        movable: false,
+        skipTaskbar: true,
+        focusable: true,
+        parent: host,
+        webPreferences: {
+            preload: path.join(root, 'assets', 'poppl.js'),
+            contextIsolation: true,
+            nodeIntegration: false,
+            sandbox: true,
+            spellcheck: false
+        }
+    });
+
+    pw.webContents.on('context-menu', (e) => e.preventDefault());
+    pw.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    pw.webContents.on('did-fail-load', () => dp());
+    pw.webContents.on('before-input-event', (e, i) => {
+        if (i.type === 'keyDown' && i.key === 'Escape') dp();
+    });
+
+    pw.loadFile(path.join(root, 'assets', 'downloadspopup.html'));
+    pw.on('blur', () => dp());
+};
+
+const pt = (host) => {
+    if (!host || host.isDestroyed()) return;
+    if (pw && !pw.isDestroyed()) {
+        dp();
+        return;
+    }
+    op(host);
 };
 
 const mk = (su) => {
@@ -369,6 +462,13 @@ const mk = (su) => {
 
     win.webContents.on('context-menu', (e) => e.preventDefault());
 
+    win.webContents.on('before-input-event', (e, i) => {
+        if (i.type === 'keyDown' && i.control && !i.shift && !i.alt && !i.meta && i.key.toLowerCase() === 'j') {
+            e.preventDefault();
+            pt(win);
+        }
+    });
+
     win.webContents.on('will-attach-webview', (e, wp, params) => {
         const src = params && params.src ? params.src : '';
         if (src.indexOf('frame://settings') === 0 || src.indexOf('frame://history') === 0 || src.indexOf('frame://downloads') === 0) {
@@ -388,11 +488,12 @@ const mk = (su) => {
 
     win.on('maximize', () => sm(win));
     win.on('unmaximize', () => sm(win));
-    win.on('minimize', () => { dc(); ds(); });
+    win.on('minimize', () => { cc(true); ds(); dp(); });
     win.on('closed', () => {
         wins.delete(win);
-        if (co === win) dc();
+        if (co === win) cc(true);
         if (so === win) ds();
+        if (po === win) dp();
     });
 
     return win;
@@ -411,7 +512,14 @@ app.on('web-contents-created', (e, c) => {
         }).catch(() => {});
     });
     c.on('context-menu', (ev, params) => { oc(c, params); });
-    c.on('did-start-navigation', () => dc());
+    c.on('did-start-navigation', () => cc());
+    c.on('before-input-event', (e, i) => {
+        if (i.type === 'keyDown' && i.control && !i.shift && !i.alt && !i.meta && i.key.toLowerCase() === 'j') {
+            e.preventDefault();
+            const w = c.getOwnerBrowserWindow && c.getOwnerBrowserWindow();
+            if (w && !w.isDestroyed()) pt(w);
+        }
+    });
     c.on('did-navigate', (ev, u) => {
         hc[c.id] = u;
         had(u);
@@ -459,8 +567,22 @@ ipc.on('setopen', (e) => {
     if (w) os(w);
 });
 
+ipc.on('popopen', (e) => {
+    const w = bw.fromWebContents(e.sender);
+    if (w) op(w);
+});
+
+ipc.on('poptoggle', (e) => {
+    const w = bw.fromWebContents(e.sender);
+    if (w) pt(w);
+});
+
 ipc.on('ctxact', (e, id) => da(id));
-ipc.on('ctxclose', () => dc());
+ipc.on('ctxclose', () => cc());
+
+ipc.on('ctxgone', (e) => {
+    if (cw && !cw.isDestroyed() && e.sender === cw.webContents) dc();
+});
 
 ipc.on('ctxready', (e) => {
     if (!cw || cw.isDestroyed() || e.sender !== cw.webContents) return;
@@ -470,7 +592,7 @@ ipc.on('ctxready', (e) => {
 ipc.on('ctxsize', (e, w, h) => {
     if (!cw || cw.isDestroyed() || e.sender !== cw.webContents) return;
     const ref = co && !co.isDestroyed() ? co : bw.getFocusedWindow();
-    if (!ref) { dc(); return; }
+    if (!ref) { cc(true); return; }
     const wa = screen.getDisplayMatching(ref.getBounds()).workArea;
     const ww = Math.max(1, Math.round(w));
     const wh = Math.max(1, Math.round(h));
@@ -528,6 +650,27 @@ ipc.on('setpage', (e, name) => {
     if (o && !o.isDestroyed() && pg[name]) o.webContents.send('openurl', 'frame://' + name, false);
 });
 
+ipc.on('popclose', (e) => {
+    if (!pw || pw.isDestroyed() || e.sender !== pw.webContents) return;
+    dp();
+});
+
+ipc.on('popsize', (e, w, h) => {
+    if (!pw || pw.isDestroyed() || e.sender !== pw.webContents) return;
+    const ref = po && !po.isDestroyed() ? po : bw.getFocusedWindow();
+    if (!ref) { dp(); return; }
+    const wa = screen.getDisplayMatching(ref.getBounds()).workArea;
+    const bd = ref.getContentBounds();
+    const ww = Math.max(1, Math.round(w));
+    const wh = Math.max(1, Math.round(h));
+    const x = bd.x + bd.width - ww - 8;
+    const y = bd.y + 8;
+    const p = cl(x, y, ww, wh, wa);
+    pw.setBounds({ x: p[0], y: p[1], width: ww, height: wh });
+    pw.show();
+    pw.focus();
+});
+
 ipc.handle('setget', () => {
     try {
         return JSON.parse(fs.readFileSync(sf(), 'utf8'));
@@ -541,6 +684,8 @@ ipc.handle('setput', (e, s) => {
         fs.writeFileSync(sf(), JSON.stringify(s || {}));
     } catch {}
     hon = !!(s && s.history);
+    aon = !!(s && s.ask);
+    dlp = (s && s.downloads) ? s.downloads : '';
     return true;
 });
 
@@ -585,11 +730,24 @@ ipc.handle('dlshw', (e, id) => {
     return true;
 });
 
+ipc.handle('dldel', (e, id) => {
+    const it = dmap.get(id);
+    if (it) {
+        try {
+            it.cancel();
+        } catch {}
+        dmap.delete(id);
+    }
+    darr = darr.filter((x) => x.id !== id);
+    return true;
+});
+
 app.on('second-instance', () => {
     const w = wins.values().next().value;
     if (!w) return;
-    dc();
+    cc(true);
     ds();
+    dp();
     if (w.isMinimized()) w.restore();
     w.focus();
 });
@@ -601,6 +759,9 @@ app.whenReady().then(() => {
     const ses = session.fromPartition('persist:frame');
 
     ses.on('will-download', (e, item, wc) => {
+        const host = (wc && wc.getOwnerBrowserWindow && wc.getOwnerBrowserWindow()) || bw.getFocusedWindow();
+        if (host && !host.isDestroyed()) op(host);
+
         const id = String(++did);
         const rc = {
             id: id,
@@ -608,23 +769,31 @@ app.whenReady().then(() => {
             name: item.getFilename(),
             pa: item.getSavePath(),
             st: item.getState(),
-            pr: item.getProgress(),
             rb: item.getReceivedBytes(),
             tb: item.getTotalBytes(),
-            ti: item.getStartTime()
+            ti: Date.now()
         };
         darr.push(rc);
         dmap.set(id, item);
+
+        if (!aon) {
+            let dir = dlp;
+            if (!dir) dir = app.getPath('downloads');
+            try {
+                fs.mkdirSync(dir, { recursive: true });
+            } catch {}
+            item.setSavePath(path.join(dir, item.getFilename()));
+            rc.pa = item.getSavePath();
+        }
+
         item.on('updated', () => {
             rc.st = item.getState();
-            rc.pr = item.getProgress();
             rc.rb = item.getReceivedBytes();
             rc.tb = item.getTotalBytes();
             rc.pa = item.getSavePath();
         });
         item.on('done', (ev, state) => {
             rc.st = state;
-            rc.pr = item.getProgress();
             rc.rb = item.getReceivedBytes();
             rc.tb = item.getTotalBytes();
             rc.pa = item.getSavePath();

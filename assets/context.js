@@ -1,37 +1,45 @@
-const q = (id) => document.getElementById(id);
-const oc = q('ctxc');
-const ic = q('ctx');
+const oc = document.getElementById('ctxc');
+const ic = document.getElementById('ctx');
 
-const ms = () => {
-    if (!oc) return;
+let exiting = false;
+
+const exit = () => {
+    if (exiting) return;
+    exiting = true;
+    oc.classList.add('out');
+};
+
+oc.addEventListener('animationend', (e) => {
+    if (exiting && e.target === oc) menu.gone();
+});
+
+const measure = () => {
     const r = oc.getBoundingClientRect();
     menu.size(Math.ceil(r.width), Math.ceil(r.height));
 };
 
 menu.ondata((v) => {
-    if (!ic) return;
     ic.innerHTML = '';
     v.items.forEach((it) => {
         const b = document.createElement('button');
         b.className = 'ctxitem';
         b.type = 'button';
-        b.id = it.id;
+        b.dataset.id = it.id;
         b.textContent = it.label;
         ic.appendChild(b);
     });
-    ms();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ms).catch(ms);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure).catch(measure);
+    else measure();
 });
 
-window.addEventListener('load', ms);
-
+menu.onexit(exit);
 menu.ready();
 
-if (oc) oc.onclick = (e) => {
+oc.onclick = (e) => {
     const b = e.target.closest('.ctxitem');
-    if (b) menu.act(b.id);
+    if (b) menu.act(b.dataset.id);
 };
 
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') menu.close();
+    if (e.key === 'Escape') exit();
 });

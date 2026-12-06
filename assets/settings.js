@@ -1,6 +1,14 @@
 const q = (id) => document.getElementById(id);
 
 const ids = ['tgask', 'tgrestore', 'tghistory', 'tgpopups', 'tgdnt', 'tghttps'];
+const keys = {
+    tgask: 'ask',
+    tgrestore: 'restore',
+    tghistory: 'history',
+    tgpopups: 'popups',
+    tgdnt: 'dnt',
+    tghttps: 'https'
+};
 
 let state = {};
 const busy = {};
@@ -24,7 +32,7 @@ const rest = (id, on) => {
 };
 
 const apply = () => {
-    ids.forEach((id) => rest(id, !!state[id]));
+    ids.forEach((id) => rest(id, !!state[keys[id]]));
     const dl = q('search');
     if (dl && state.downloads) dl.value = state.downloads;
 };
@@ -35,7 +43,8 @@ const flip = (id) => {
     if (!b) return;
     const im = b.querySelector('.tstatic');
     if (!im) return;
-    const target = !state[id];
+    const k = keys[id];
+    const target = !state[k];
     busy[id] = true;
     const vd = vids[id] || (vids[id] = mkvid());
     vd.src = target ? 'on_anim.webm' : 'off_anim.webm';
@@ -47,7 +56,7 @@ const flip = (id) => {
         vd.remove();
         im.src = target ? 'on_static.svg' : 'off_static.svg';
         b.appendChild(im);
-        state[id] = target;
+        state[k] = target;
         busy[id] = false;
         sapi.put(state);
     };

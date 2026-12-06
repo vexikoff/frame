@@ -10,5 +10,6 @@ cb.exposeInMainWorld('sapi', {
     hopn: (u) => ipc.send('hopn', u),
     dlget: () => ipc.invoke('dlget'),
     dlcnc: (id) => ipc.invoke('dlcnc', id),
-    dlshw: (id) => ipc.invoke('dlshw', id)
+    dlshw: (id) => ipc.invoke('dlshw', id),
+    dldel: (id) => ipc.invoke('dldel', id)
 });

@@ -21,6 +21,27 @@ body {
     flex-direction: row;
     width: 100%;
     height: 100%;
+    &::-webkit-scrollbar {
+        width: 12px;
+        height: 12px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: rgb(0 0 0 / 0.15);
+        box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
+        border-radius: 99px;
+        border: 4px solid transparent;
+        background-clip: padding-box;
+
+        &:hover {
+            background: rgb(0 0 0 / 0.32);
+            background-clip: padding-box;
+        }
+    }
 }
 
 .settings {
@@ -31,6 +52,27 @@ body {
     width: 100%;
     height: 100%;
     margin-left: 28px;
+    &::-webkit-scrollbar {
+        width: 12px;
+        height: 12px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: rgb(0 0 0 / 0.15);
+        box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
+        border-radius: 99px;
+        border: 4px solid transparent;
+        background-clip: padding-box;
+
+        &:hover {
+            background: rgb(0 0 0 / 0.32);
+            background-clip: padding-box;
+        }
+    }
 }
 
 h1 {
