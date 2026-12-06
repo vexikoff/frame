@@ -1,3 +1,133 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
+body {
+  background-color: #0F0F0F;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: "Xmind", sans-serif;
+  color: #9D9D9D;
+}
+
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+h1 {
+  margin-bottom: 8px;
+}
+
+#hl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  overflow: auto;
+}
+#hl::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+#hl::-webkit-scrollbar-track {
+  background: transparent;
+}
+#hl::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
+  border-radius: 99px;
+  border: 4px solid transparent;
+  background-clip: padding-box;
+}
+#hl::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.32);
+  background-clip: padding-box;
+}
+
+img {
+  width: 32px;
+  height: 32px;
+}
+
+input {
+  width: 100%;
+  border: none;
+  display: flex;
+  align-items: center;
+  color: #9D9D9D;
+  border-radius: 13px;
+  height: 26px;
+  background-color: rgba(21, 21, 21, 0.75);
+  padding-left: 8px;
+  padding-right: 8px;
+  box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
+}
+input:focus {
+  outline: none;
+  background-color: rgba(25, 25, 25, 0.75);
+}
+
+.row {
+  display: flex;
+  flex-direction: row;
+  width: 512px;
+  gap: 4px;
+  background-color: #151515;
+  box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
+  border-radius: 20px;
+  padding: 8px;
+}
+
+#hl .setting .row {
+  display: flex;
+  flex-direction: column;
+  width: 512px;
+  flex-wrap: wrap;
+  gap: 4px;
+  background-color: #151515;
+  box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
+  border-radius: 20px;
+  padding: 8px;
+}
+
+button {
+  color: #9D9D9D;
+  border-radius: 13px;
+  background-color: rgba(37, 37, 37, 0.75);
+  border: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 128px;
+  min-width: 128px;
+  height: 26px;
+  -webkit-app-region: no-drag;
+  box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
+}
+button:hover {
+  background-color: rgba(44, 44, 44, 0.75);
+}
+
+.hidden {
+  display: none !important;
+}
+
+body.framex .main {
+  padding-top: 32px;
+}
 
 /*# sourceMappingURL=history.css.map */
