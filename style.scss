@@ -42,6 +42,8 @@ body {
         min-width: 26px;
         transition: all cubic-bezier(.33,.33,.33,1) 0.1s;
 
+        box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
+
         &:hover {
             background-color: rgb(25 25 25 / 0.75);
         }
@@ -52,6 +54,7 @@ body {
         background-color: rgb(21 21 21 / 0.75);
         border: none;
         display: flex;
+        box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
         gap: 4px;
         align-items: center;
         width: 100%;
@@ -123,20 +126,26 @@ body {
 }
 
 .browse {
-    transition: all cubic-bezier(.33,.33,.33,1) 0.1s;
-    z-index: 1;
+    transition: all cubic-bezier(.33,.33,.33,1) 0.3s;
+    z-index: 2;
     position: absolute;
     top: 4px;
     right: 4px;
-    left: 6px;
+    left: 52px;
     bottom: 4px;
     display: flex;
     border: 1px #171717 solid;
     border-radius: 4px;
     overflow: hidden;
     background-color: white;
+    box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
 
     webview {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
         height: 100%;
         width: 100%;
     }
@@ -147,54 +156,111 @@ body {
 }
 
 .vkrl {
-    z-index: 0;
+    z-index: 2;
     position: absolute;
-    top: 42px;
-    left: 4px;
+    box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
+    top: 44px;
+    left: 8px;
     bottom: 8px;
     display: flex;
-    background-color: rgb(15 15 15 / 0.75);
-    backdrop-filter: blur(32px);
+    background-color: rgb(51 51 51 / 0.75);
+    backdrop-filter: blur(12px);
     width: 36px;
     border-radius: 8px;
+    transition: all cubic-bezier(.33,.33,.33,1) 0.25s;
 
     p {
         display: none;
+        font-size: 12px;
+        cursor: default;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        min-width: 0;
     }
 
     &:hover {
-        z-index: 1;
+        z-index: 2;
     }
 
     flex-direction: column;
-    align-items: center;
+
     padding: 5px;
     gap: 4px;
-    max-width: 100vw;
-    overflow: hidden;
-    transition: all cubic-bezier(.33,.33,.33,1) 0.1s;
 
-    .defbutton {
-        border-radius: 8px;
-        background-color: rgb(21 21 21 / 0.75);
-        border: none;
-        display: flex;
-        justify-content: center;
+    .lefd {
         align-items: center;
-        width: 26px;
-        height: 26px;
-        -webkit-app-region: no-drag;
-        min-width: 26px;
+        max-width: 100vw;
+        overflow: hidden;
+        transition: all cubic-bezier(.33,.33,.33,1) 0.1s;
 
-        &:hover {
-            background-color: rgb(25 25 25 / 0.75);
+        gap: 4px;
+
+        .defbutton {
+            border-radius: 8px;
+            background-color: rgb(21 21 21 / 0.75);
+            border: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 26px;
+            height: 26px;
+            -webkit-app-region: no-drag;
+            min-width: 26px;
+            box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
+
+            &:hover {
+                background-color: rgb(25 25 25 / 0.75);
+            }
+        }
+    }
+
+    .vkl {
+        margin-top: 4px;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        background-color: rgb(21 21 21 / 0);
+        border-radius: 8px;
+        transition: all cubic-bezier(.33,.33,.33,1) 0.1s;
+        height: 26px;
+        padding: 2px;
+        width: 100%;
+        gap: 6px;
+
+       .closetab {
+           display: flex;
+           margin-left: auto;
+           margin-right: 4px;
+           min-width: 7px;
+           min-height: 7px;
+           max-width: 7px;
+           max-height: 7px;
+       }
+    }
+
+    &.width {
+        width: 192px;
+
+        p {
+            display: block;
+        }
+
+        .vkl {
+            box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
+            width: 100%;
+            background-color: rgb(21 21 21 / 0.75);
+
+            &:hover {
+                background-color: rgb(28 28 28 / 0.75);
+            }
         }
     }
 
     .icon {
-        border-radius: 13px;
-        height: 26px;
-        width: 26px;
+        border-radius: 2px;
+        height: 22px;
+        width: 22px;
         transition: all cubic-bezier(.33,.33,.33,1) 0.2s;
 
         &:hover {

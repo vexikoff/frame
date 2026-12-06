@@ -1,7 +1,7 @@
 {
   "name": "frame",
   "productName": "Frame",
-  "version": "1.0.0",
+  "version": "0.2.0",
   "description": "Frame Browser",
   "main": "main.js",
   "author": {
@@ -36,11 +36,14 @@
       "mvcn.js",
       "index.html",
       "icon.ico",
+      "icon.png",
       "assets/**/*",
       "src/**/*",
       "package.json",
       "style.css",
       "dup.js",
+      "logo.png",
+      "wss.js",
       "x.png"
     ],
     "win": {

@@ -8,8 +8,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Onest:wght@100..900&display=swap" rel="stylesheet">
 </head>
-<body>
+<body class="lincx">
     <div class="header">
+        <button class="defbutton hidden" id="right">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 12.5H10C11.1046 12.5 12 11.6046 12 10.5V2.5C12 1.39543 11.1046 0.5 10 0.5H9M0 6.5L9 6.5M6 9.5L9 6.5L6 3.5" stroke="#9D9D9D"/>
+            </svg>
+        </button>
+        <button class="defbutton" id="left">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3.5 0.5L2.5 0.5C1.39543 0.5 0.5 1.39543 0.5 2.5V10.5C0.5 11.6046 1.39543 12.5 2.5 12.5H3.5M12.5 6.5H3.5M6.5 3.5L3.5 6.5L6.5 9.5" stroke="#9D9D9D"/>
+            </svg>
+        </button>
         <button class="defbutton" id="back">
             <svg width="13" height="7" viewBox="0 0 13 7" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12.707 3.35352L0.707031 3.35352M3.70703 0.353516L0.707031 3.35352L3.70703 6.35352" stroke="#616161"/>
@@ -91,11 +101,11 @@
             </svg>
         </button>
         <button class="defbutton hidden" id="maximized">
-            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <mask id="stroke0_247_160" fill="white">
-                    <path d="M11.5 13.5H3.5C2.39543 13.5 1.5 12.6046 1.5 11.5V3.5C1.5 2.39543 2.39543 1.5 3.5 1.5C3.5 0.671573 4.17157 0 5 0H13C14.1046 0 15 0.895431 15 2V10C15 10.8284 14.3284 11.5 13.5 11.5C13.5 12.6046 12.6046 13.5 11.5 13.5Z"/>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <mask id="stroke0_247_149" fill="white">
+                    <path d="M10 15.5H2C0.895431 15.5 0 14.6046 0 13.5V5.5C0 4.39543 0.895431 3.5 2 3.5H3V2C3 0.895431 3.89543 0 5 0H13.5C14.6046 0 15.5 0.895431 15.5 2V10C15.5 11.1046 14.6046 12 13.5 12H12V13.5C12 14.6046 11.1046 15.5 10 15.5Z"/>
                 </mask>
-                <path d="M8.5 2V2.5H11V2V1.5H8.5V2ZM13 4H12.5V10.5H13H13.5V4H13ZM13.3536 11.3536L13 11.7071L13.1464 11.8536L13.5 11.5L13.8536 11.1464L13.7071 11L13.3536 11.3536ZM4.70711 2V2.5H8.5V2V1.5H4.70711V2ZM3.5 1.5L3.14645 1.85355C3.56036 2.26747 4.12175 2.5 4.70711 2.5V2V1.5C4.38696 1.5 4.07993 1.37282 3.85355 1.14645L3.5 1.5ZM11 2V2.5C11.8284 2.5 12.5 3.17157 12.5 4H13H13.5C13.5 2.61929 12.3807 1.5 11 1.5V2ZM13 10.5H12.5C12.5 10.9528 12.6799 11.387 13 11.7071L13.3536 11.3536L13.7071 11C13.5745 10.8674 13.5 10.6875 13.5 10.5H13ZM13.5 11.5V10.5H12.5V11.5H13.5ZM3.5 1.5V2.5H4.5V1.5H3.5ZM11.5 13.5V12.5H3.5V13.5V14.5H11.5V13.5ZM1.5 11.5H2.5V3.5H1.5H0.5V11.5H1.5ZM15 2H14V10H15H16V2H15ZM5 0V1H13V0V-1H5V0ZM3.5 1.5H4.5C4.5 1.22386 4.72386 1 5 1V0V-1C3.61929 -1 2.5 0.119288 2.5 1.5H3.5ZM15 10H14C14 10.2761 13.7761 10.5 13.5 10.5V11.5V12.5C14.8807 12.5 16 11.3807 16 10H15ZM3.5 13.5V12.5C2.94772 12.5 2.5 12.0523 2.5 11.5H1.5H0.5C0.5 13.1569 1.84315 14.5 3.5 14.5V13.5ZM11.5 13.5V14.5C13.1569 14.5 14.5 13.1569 14.5 11.5H13.5H12.5C12.5 12.0523 12.0523 12.5 11.5 12.5V13.5ZM15 2H16C16 0.343146 14.6569 -1 13 -1V0V1C13.5523 1 14 1.44772 14 2H15ZM1.5 3.5H2.5C2.5 2.94772 2.94772 2.5 3.5 2.5V1.5V0.5C1.84315 0.5 0.5 1.84315 0.5 3.5H1.5Z" fill="#9D9D9D" mask="url(#stroke0_247_160)"/>
+                <path d="M7 4V4.5H9.5V4V3.5H7V4ZM11.5 6H11V11H11.5H12V6H11.5ZM11.8536 11.8536L11.5 12.2071L11.6464 12.3536L12 12L12.3536 11.6464L12.2071 11.5L11.8536 11.8536ZM4.20711 4V4.5H7V4V3.5H4.20711V4ZM3 3.5L2.64645 3.85355C3.06036 4.26747 3.62175 4.5 4.20711 4.5V4V3.5C3.88696 3.5 3.57993 3.37282 3.35355 3.14645L3 3.5ZM9.5 4V4.5C10.3284 4.5 11 5.17157 11 6H11.5H12C12 4.61929 10.8807 3.5 9.5 3.5V4ZM11.5 11H11C11 11.4528 11.1799 11.887 11.5 12.2071L11.8536 11.8536L12.2071 11.5C12.0745 11.3674 12 11.1875 12 11H11.5ZM12 12V11H11V12H12ZM3 3.5V4.5H4V3.5H3ZM10 15.5V14.5H2V15.5V16.5H10V15.5ZM0 13.5H1V5.5H0H-1V13.5H0ZM15.5 2H14.5V10H15.5H16.5V2H15.5ZM13.5 12V11H12V12V13H13.5V12ZM12 12H11V13.5H12H13V12H12ZM3 3.5H4V2H3H2V3.5H3ZM5 0V1H13.5V0V-1H5V0ZM2 3.5V4.5H3V3.5V2.5H2V3.5ZM3 2H4C4 1.44772 4.44772 1 5 1V0V-1C3.34315 -1 2 0.343146 2 2H3ZM15.5 10H14.5C14.5 10.5523 14.0523 11 13.5 11V12V13C15.1569 13 16.5 11.6569 16.5 10H15.5ZM2 15.5V14.5C1.44772 14.5 1 14.0523 1 13.5H0H-1C-1 15.1569 0.343146 16.5 2 16.5V15.5ZM10 15.5V16.5C11.6569 16.5 13 15.1569 13 13.5H12H11C11 14.0523 10.5523 14.5 10 14.5V15.5ZM15.5 2H16.5C16.5 0.343146 15.1569 -1 13.5 -1V0V1C14.0523 1 14.5 1.44772 14.5 2H15.5ZM0 5.5H1C1 4.94772 1.44772 4.5 2 4.5V3.5V2.5C0.343146 2.5 -1 3.84315 -1 5.5H0Z" fill="#9D9D9D" mask="url(#stroke0_247_149)"/>
             </svg>
         </button>
         <button class="defbutton" id="close">
@@ -106,21 +116,28 @@
     </div>
     <div class="browse"></div>
     <div class="vkrl">
-        <button class="defbutton" id="upp">
-            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M9 12.5H10C11.1046 12.5 12 11.6046 12 10.5V2.5C12 1.39543 11.1046 0.5 10 0.5H9M0 6.5L9 6.5M6 9.5L9 6.5L6 3.5" stroke="#9D9D9D"/>
-            </svg>
-        </button>
-        <button class="defbutton hidden" id="downn">
-            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M3.5 0.5L2.5 0.5C1.39543 0.5 0.5 1.39543 0.5 2.5V10.5C0.5 11.6046 1.39543 12.5 2.5 12.5H3.5M12.5 6.5H3.5M6.5 3.5L3.5 6.5L6.5 9.5" stroke="#9D9D9D"/>
-            </svg>
-        </button>
-        <div class="vkl">
-            <img class="icon" src="x.png">
-            <p>Vexikoff - DEV</p>
+        <div class="lefd">
+            <button class="defbutton" id="upp">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9 12.5H10C11.1046 12.5 12 11.6046 12 10.5V2.5C12 1.39543 11.1046 0.5 10 0.5H9M0 6.5L9 6.5M6 9.5L9 6.5L6 3.5" stroke="#9D9D9D"/>
+                </svg>
+            </button>
+            <button class="defbutton hidden" id="downn">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3.5 0.5L2.5 0.5C1.39543 0.5 0.5 1.39543 0.5 2.5V10.5C0.5 11.6046 1.39543 12.5 2.5 12.5H3.5M12.5 6.5H3.5M6.5 3.5L3.5 6.5L6.5 9.5" stroke="#9D9D9D"/>
+                </svg>
+            </button>
         </div>
+<!--        <div class="vkl">-->
+<!--            <img class="icon" src="x.png">-->
+<!--            <p>Vexikoff - DEV</p>-->
+<!--                <svg id="closetab" width="7" height="7" viewBox="0 0 7 7" fill="none" xmlns="http://www.w3.org/2000/svg">-->
+<!--                    <path d="M0.353516 6.35352L3.35352 3.35352M3.35352 3.35352L6.35352 0.353516M3.35352 3.35352L0.353516 0.353516M3.35352 3.35352L6.35352 6.35352" stroke="#9D9D9D"/>-->
+<!--                </svg>-->
+<!--        </div>-->
     </div>
     <script src="mvcn.js"></script>
+    <script src="dup.js"></script>
+    <script src="wss.js"></script>
 </body>
 </html>

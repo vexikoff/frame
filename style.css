@@ -41,6 +41,7 @@ body {
   -webkit-app-region: no-drag;
   min-width: 26px;
   transition: all cubic-bezier(0.33, 0.33, 0.33, 1) 0.1s;
+  box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
 }
 .header .defbutton:hover {
   background-color: rgba(25, 25, 25, 0.75);
@@ -50,6 +51,7 @@ body {
   background-color: rgba(21, 21, 21, 0.75);
   border: none;
   display: flex;
+  box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
   gap: 4px;
   align-items: center;
   width: 100%;
@@ -112,20 +114,26 @@ body {
 }
 
 .browse {
-  transition: all cubic-bezier(0.33, 0.33, 0.33, 1) 0.1s;
-  z-index: 1;
+  transition: all cubic-bezier(0.33, 0.33, 0.33, 1) 0.3s;
+  z-index: 2;
   position: absolute;
   top: 4px;
   right: 4px;
-  left: 6px;
+  left: 52px;
   bottom: 4px;
   display: flex;
   border: 1px #171717 solid;
   border-radius: 4px;
   overflow: hidden;
   background-color: white;
+  box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
 }
 .browse webview {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   height: 100%;
   width: 100%;
 }
@@ -134,33 +142,44 @@ body {
 }
 
 .vkrl {
-  z-index: 0;
+  z-index: 2;
   position: absolute;
-  top: 42px;
-  left: 4px;
+  box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
+  top: 44px;
+  left: 8px;
   bottom: 8px;
   display: flex;
-  background-color: rgba(15, 15, 15, 0.75);
-  backdrop-filter: blur(32px);
+  background-color: rgba(51, 51, 51, 0.75);
+  backdrop-filter: blur(12px);
   width: 36px;
   border-radius: 8px;
+  transition: all cubic-bezier(0.33, 0.33, 0.33, 1) 0.25s;
 }
 .vkrl p {
   display: none;
+  font-size: 12px;
+  cursor: default;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 .vkrl:hover {
-  z-index: 1;
+  z-index: 2;
 }
 .vkrl {
   flex-direction: column;
-  align-items: center;
   padding: 5px;
   gap: 4px;
+}
+.vkrl .lefd {
+  align-items: center;
   max-width: 100vw;
   overflow: hidden;
   transition: all cubic-bezier(0.33, 0.33, 0.33, 1) 0.1s;
+  gap: 4px;
 }
-.vkrl .defbutton {
+.vkrl .lefd .defbutton {
   border-radius: 8px;
   background-color: rgba(21, 21, 21, 0.75);
   border: none;
@@ -171,14 +190,51 @@ body {
   height: 26px;
   -webkit-app-region: no-drag;
   min-width: 26px;
+  box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
 }
-.vkrl .defbutton:hover {
+.vkrl .lefd .defbutton:hover {
   background-color: rgba(25, 25, 25, 0.75);
 }
-.vkrl .icon {
-  border-radius: 13px;
+.vkrl .vkl {
+  margin-top: 4px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background-color: rgba(21, 21, 21, 0);
+  border-radius: 8px;
+  transition: all cubic-bezier(0.33, 0.33, 0.33, 1) 0.1s;
   height: 26px;
-  width: 26px;
+  padding: 2px;
+  width: 100%;
+  gap: 6px;
+}
+.vkrl .vkl .closetab {
+  display: flex;
+  margin-left: auto;
+  margin-right: 4px;
+  min-width: 7px;
+  min-height: 7px;
+  max-width: 7px;
+  max-height: 7px;
+}
+.vkrl.width {
+  width: 192px;
+}
+.vkrl.width p {
+  display: block;
+}
+.vkrl.width .vkl {
+  box-shadow: inset -1px -1px 1px 0 rgba(13, 13, 13, 0.25), inset 1px 1px 1px 0 rgba(94, 94, 94, 0.25);
+  width: 100%;
+  background-color: rgba(21, 21, 21, 0.75);
+}
+.vkrl.width .vkl:hover {
+  background-color: rgba(28, 28, 28, 0.75);
+}
+.vkrl .icon {
+  border-radius: 2px;
+  height: 22px;
+  width: 22px;
   transition: all cubic-bezier(0.33, 0.33, 0.33, 1) 0.2s;
 }
 .vkrl .icon:hover {

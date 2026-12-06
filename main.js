@@ -1,22 +1,30 @@
-const { app, BrowserWindow: bw, Menu: menu, ipcMain: ipc, shell, protocol, net, session, webContents: wcx, screen, clipboard, nativeImage } = require('electron');
+const { app, BrowserWindow: bw, Menu: menu, ipcMain: ipc, shell, protocol, net, session, webContents: wcx, screen, clipboard, nativeImage: ni, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL: pf } = require('url');
 
 const root = app.getAppPath();
-
 const strictu = false;
+
+const pg = {
+    home: 'home.html',
+    settings: 'settings.html',
+    history: 'history.html',
+    downloads: 'downloads.html',
+    about: 'about.html',
+    aboutx: 'aboutx.html'
+};
 
 const det = `(() => {
     const sheets = [];
     for (let i = 0; i < document.styleSheets.length; i++) sheets.push(document.styleSheets[i]);
     try { const ad = document.adoptedStyleSheets; if (ad) for (let i = 0; i < ad.length; i++) sheets.push(ad[i]); } catch {}
-    const isSB = (sel) => !!sel && sel.indexOf('::-webkit-scrollbar') !== -1;
+    const issb = (sel) => !!sel && sel.indexOf('::-webkit-scrollbar') !== -1;
     const scan = (rules) => {
         if (!rules) return false;
         for (let i = 0; i < rules.length; i++) {
             const r = rules[i];
-            if (isSB(r.selectorText)) return true;
+            if (issb(r.selectorText)) return true;
             if (r.style && (r.style.getPropertyValue('scrollbar-width') || r.style.getPropertyValue('scrollbar-color'))) return true;
             if (r.cssRules && scan(r.cssRules)) return true;
         }
@@ -29,25 +37,9 @@ const det = `(() => {
     return { site: false, unknown: unknown };
 })()`;
 
-const mez = `(() => {
-    const m = document.querySelector('.ctx');
-    const de = document.documentElement;
-    const db = document.body;
-    const cs = getComputedStyle(db);
-    const ml = parseFloat(cs.marginLeft) || 0;
-    const mr = parseFloat(cs.marginRight) || 0;
-    const mt = parseFloat(cs.marginTop) || 0;
-    const mb = parseFloat(cs.marginBottom) || 0;
-    if (m) {
-        const r = m.getBoundingClientRect();
-        return [Math.ceil(r.width) + ml + mr, Math.ceil(r.height) + mt + mb, ml, mt];
-    }
-    return [Math.max(de.scrollWidth, db.scrollWidth), Math.max(de.scrollHeight, db.scrollHeight), ml, mt];
-})()`;
+protocol.registerSchemesAsPrivileged([{ scheme: 'frame', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 
-protocol.registerSchemesAsPrivileged([{ scheme: 'frame', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
-
-const sb = () => {
+const scs = () => {
     try {
         return fs.readFileSync(path.join(root, 'assets', 'scroll.css'), 'utf8');
     } catch {
@@ -55,107 +47,186 @@ const sb = () => {
     }
 };
 
+const sf = () => path.join(app.getPath('userData'), 'settings.json');
+const hf = () => path.join(app.getPath('userData'), 'history.json');
+
+let harr = [];
+let hon = false;
+let htm = null;
+let hid = 0;
+const hc = {};
+
+const hld = () => {
+    try {
+        harr = JSON.parse(fs.readFileSync(hf(), 'utf8')) || [];
+    } catch {
+        harr = [];
+    }
+    try {
+        const s = JSON.parse(fs.readFileSync(sf(), 'utf8'));
+        hon = !!s.history;
+    } catch {
+        hon = false;
+    }
+};
+
+const hwr = () => {
+    if (htm) clearTimeout(htm);
+    htm = setTimeout(() => {
+        try {
+            fs.writeFileSync(hf(), JSON.stringify(harr));
+        } catch {}
+    }, 400);
+};
+
+const had = (u) => {
+    if (!hon) return;
+    if (!u || u.indexOf('frame://') === 0 || u.indexOf('about:') === 0) return;
+    const l = harr[harr.length - 1];
+    if (l && l.url === u) return;
+    hid += 1;
+    harr.push({ id: String(Date.now()) + String(hid), url: u, title: '', fav: '', ts: Date.now() });
+    if (harr.length > 5000) harr.splice(0, harr.length - 5000);
+    hwr();
+};
+
+const hmt = (u, k, v) => {
+    if (!hon || !u || !v) return;
+    for (let i = harr.length - 1; i >= 0; i--) {
+        if (harr[i].url === u) {
+            harr[i][k] = v;
+            break;
+        }
+    }
+    hwr();
+};
+
+const darr = [];
+const dmap = new Map();
+let did = 0;
+
 app.setAppUserModelId('xyz.vexikoff.frame');
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
-let win = null;
-let ctxw = null;
-let ctxwcid = 0;
-let ctxpar = null;
-let ctxitems = [];
-let ctxx = 0;
-let ctxy = 0;
-let setw = null;
-let setan = null;
+const wins = new Set();
 
-const send = () => {
+let cw = null;
+let co = null;
+let ci = 0;
+let cp = null;
+let cit = [];
+let cx = 0;
+let cy = 0;
+
+let sw = null;
+let so = null;
+let sx = 0;
+let sy = 0;
+
+const dc = () => {
+    const w = cw;
+    cw = null;
+    co = null;
+    cp = null;
+    ci = 0;
+    cit = [];
+    if (w && !w.isDestroyed()) w.destroy();
+};
+
+const ds = () => {
+    const w = sw;
+    sw = null;
+    so = null;
+    if (w && !w.isDestroyed()) w.destroy();
+};
+
+const cl = (x, y, w, h, wa) => {
+    let px = x;
+    let py = y;
+    if (px + w > wa.x + wa.width) px = wa.x + wa.width - w;
+    if (py + h > wa.y + wa.height) py = wa.y + wa.height - h;
+    if (px < wa.x) px = wa.x;
+    if (py < wa.y) py = wa.y;
+    return [px, py];
+};
+
+const sm = (win) => {
     if (win && !win.isDestroyed()) win.webContents.send('maxstate', win.isMaximized());
 };
 
-const closectx = () => {
-    const w = ctxw;
-    ctxw = null;
-    ctxpar = null;
-    ctxwcid = 0;
-    ctxitems = [];
-    if (w && !w.isDestroyed()) w.destroy();
-};
+const ckb = (wc) => wc.navigationHistory ? wc.navigationHistory.canGoBack() : false;
+const ckf = (wc) => wc.navigationHistory ? wc.navigationHistory.canGoForward() : false;
 
-const closeset = () => {
-    const w = setw;
-    setw = null;
-    setan = null;
-    if (w && !w.isDestroyed()) w.destroy();
-};
-
-const canb = (wc) => wc.navigationHistory ? wc.navigationHistory.canGoBack() : false;
-const canf = (wc) => wc.navigationHistory ? wc.navigationHistory.canGoForward() : false;
-
-const builditems = (wc, params) => {
+const bi = (wc, params) => {
     const items = [];
 
-    if (canb(wc)) items.push({ id: 'back', label: 'Назад' });
-    if (canf(wc)) items.push({ id: 'forward', label: 'Вперёд' });
-    items.push({ id: 'reload', label: 'Обновить' });
-
-    if (params.isEditable) {
-        if (params.selectionText) items.push({ id: 'cut', label: 'Вырезать' });
-        if (params.selectionText) items.push({ id: 'copy', label: 'Копировать' });
-        items.push({ id: 'paste', label: 'Вставить' });
-        items.push({ id: 'selectall', label: 'Выделить всё' });
-    } else {
-        if (params.selectionText) items.push({ id: 'copy', label: 'Копировать' });
-        items.push({ id: 'selectall', label: 'Выделить всё' });
-    }
-
     if (params.linkURL) {
-        items.push({ id: 'copylink', label: 'Копировать ссылку' });
-        items.push({ id: 'openlink', label: 'Открыть ссылку' });
+        items.push({ id: 'openlinktab', label: 'Open link in new tab' });
+        items.push({ id: 'openlinkwin', label: 'Open link in new window' });
+        items.push({ id: 'openlink', label: 'Open link' });
+        items.push({ id: 'copylink', label: 'Copy link' });
+        items.push({ id: 'savelink', label: 'Save link as' });
     }
 
     if (params.mediaType === 'image') {
-        items.push({ id: 'copyimage', label: 'Копировать изображение' });
-        items.push({ id: 'saveimage', label: 'Сохранить изображение как' });
+        items.push({ id: 'openimagetab', label: 'Open image in new tab' });
+        items.push({ id: 'saveimage', label: 'Save image as' });
+        items.push({ id: 'copyimage', label: 'Copy image' });
+        items.push({ id: 'copyimageurl', label: 'Copy image URL' });
     }
 
-    items.push({ id: 'inspect', label: 'Исследовать элемент' });
+    if (params.isEditable) {
+        if (params.selectionText) items.push({ id: 'cut', label: 'Cut' });
+        if (params.selectionText) items.push({ id: 'copy', label: 'Copy' });
+        items.push({ id: 'paste', label: 'Paste' });
+        items.push({ id: 'selectall', label: 'Select all' });
+    } else if (params.selectionText) {
+        items.push({ id: 'copy', label: 'Copy' });
+        items.push({ id: 'selectall', label: 'Select all' });
+    }
+
+    if (!params.linkURL && !params.isEditable && !params.selectionText && params.mediaType !== 'image') {
+        if (ckb(wc)) items.push({ id: 'back', label: 'Back' });
+        if (ckf(wc)) items.push({ id: 'forward', label: 'Forward' });
+        items.push({ id: 'reload', label: 'Reload' });
+    }
+
+    items.push({ id: 'inspect', label: 'Inspect element' });
 
     return items;
 };
 
-const openctx = async (gwc, params) => {
-    if (!win || win.isDestroyed()) return;
-    closeset();
-    closectx();
-    ctxwcid = gwc.id;
-    ctxpar = params;
-    ctxitems = builditems(gwc, params);
+const oc = (gwc, params) => {
+    const host = (gwc.getOwnerBrowserWindow && gwc.getOwnerBrowserWindow()) || bw.getFocusedWindow();
+    if (!host || host.isDestroyed()) return;
 
-    const rect = await win.webContents.executeJavaScript('(()=>{const e=document.querySelector("webview");if(!e)return null;const r=e.getBoundingClientRect();return{l:r.left+e.clientLeft,t:r.top+e.clientTop}})()');
-    if (!rect) return;
-    if (!win || win.isDestroyed()) return;
+    const p = screen.getCursorScreenPoint();
 
-    const bd = win.getContentBounds();
-    ctxx = bd.x + rect.l + params.x;
-    ctxy = bd.y + rect.t + params.y;
+    ds();
+    dc();
 
-    const disp = screen.getDisplayMatching(win.getBounds());
-    const wa = disp.workArea;
+    co = host;
+    ci = gwc.id;
+    cp = params;
+    cit = bi(gwc, params);
+    cx = p.x;
+    cy = p.y;
 
-    ctxw = new bw({
-        width: wa.width,
-        height: wa.height,
-        x: wa.x,
-        y: wa.y,
+    cw = new bw({
+        width: 480,
+        height: 640,
+        x: p.x,
+        y: p.y,
         show: false,
         frame: false,
         transparent: true,
+        backgroundColor: '#00000000',
         resizable: false,
         movable: false,
         skipTaskbar: true,
         focusable: true,
-        parent: win,
+        parent: host,
         webPreferences: {
             preload: path.join(root, 'assets', 'ctxpl.js'),
             contextIsolation: true,
@@ -165,13 +236,14 @@ const openctx = async (gwc, params) => {
         }
     });
 
-    ctxw.loadFile(path.join(root, 'assets', 'context.html'));
-    ctxw.on('blur', () => closectx());
+    cw.loadFile(path.join(root, 'assets', 'context.html'));
+    cw.on('blur', () => dc());
 };
 
-const doact = async (id) => {
-    const wc = wcx.fromId(ctxwcid);
-    if (!wc || wc.isDestroyed()) { closectx(); return; }
+const da = async (id) => {
+    const wc = wcx.fromId(ci);
+    const o = co;
+    if (!wc || wc.isDestroyed()) { dc(); return; }
     if (id === 'back') { if (wc.navigationHistory) wc.navigationHistory.goBack(); }
     else if (id === 'forward') { if (wc.navigationHistory) wc.navigationHistory.goForward(); }
     else if (id === 'reload') wc.reload();
@@ -179,49 +251,67 @@ const doact = async (id) => {
     else if (id === 'copy') wc.copy();
     else if (id === 'paste') wc.paste();
     else if (id === 'selectall') wc.selectAll();
-    else if (id === 'copylink' && ctxpar && ctxpar.linkURL) clipboard.writeText(ctxpar.linkURL);
-    else if (id === 'openlink' && ctxpar && ctxpar.linkURL) wc.loadURL(ctxpar.linkURL);
-    else if (id === 'copyimage' && ctxpar && ctxpar.srcURL) {
+    else if (id === 'copylink' && cp && cp.linkURL) clipboard.writeText(cp.linkURL);
+    else if (id === 'savelink' && cp && cp.linkURL) wc.downloadURL(cp.linkURL);
+    else if (id === 'openlink' && cp && cp.linkURL) wc.loadURL(cp.linkURL);
+    else if (id === 'openlinktab' && cp && cp.linkURL) {
+        const u = cp.linkURL;
+        dc();
+        if (o && !o.isDestroyed()) o.webContents.send('openurl', u, false);
+        return;
+    }
+    else if (id === 'openlinkwin' && cp && cp.linkURL) {
+        const u = cp.linkURL;
+        dc();
+        mk(u);
+        return;
+    }
+    else if (id === 'openimagetab' && cp && cp.srcURL) {
+        const u = cp.srcURL;
+        dc();
+        if (o && !o.isDestroyed()) o.webContents.send('openurl', u, false);
+        return;
+    }
+    else if (id === 'copyimageurl' && cp && cp.srcURL) clipboard.writeText(cp.srcURL);
+    else if (id === 'copyimage' && cp && cp.srcURL) {
         try {
-            const r = await net.fetch(ctxpar.srcURL);
+            const r = await net.fetch(cp.srcURL);
             const ab = await r.arrayBuffer();
-            const img = nativeImage.createFromBuffer(Buffer.from(ab));
+            const img = ni.createFromBuffer(Buffer.from(ab));
             if (!img.isEmpty()) clipboard.writeImage(img);
         } catch {}
     }
-    else if (id === 'saveimage' && ctxpar && ctxpar.srcURL) wc.downloadURL(ctxpar.srcURL);
-    else if (id === 'inspect' && ctxpar) wc.inspectElement(ctxpar.x, ctxpar.y);
-    closectx();
+    else if (id === 'saveimage' && cp && cp.srcURL) wc.downloadURL(cp.srcURL);
+    else if (id === 'inspect' && cp) wc.inspectElement(cp.x, cp.y);
+    dc();
 };
 
-const openset = async () => {
-    if (!win || win.isDestroyed()) return;
-    closectx();
-    closeset();
+const os = (host) => {
+    if (!host || host.isDestroyed()) return;
 
-    const r = await win.webContents.executeJavaScript('(()=>{const e=document.getElementById("settings");if(!e)return null;const b=e.getBoundingClientRect();return{l:b.left,t:b.top,b:b.bottom}})()');
-    if (!r) return;
-    if (!win || win.isDestroyed()) return;
+    const p = screen.getCursorScreenPoint();
 
-    const bd = win.getContentBounds();
-    setan = { x: bd.x + r.l, t: bd.y + r.t, b: bd.y + r.b };
+    dc();
+    ds();
 
-    const disp = screen.getDisplayMatching(win.getBounds());
-    const wa = disp.workArea;
+    so = host;
+    sx = p.x;
+    sy = p.y;
 
-    setw = new bw({
-        width: wa.width,
-        height: wa.height,
-        x: wa.x,
-        y: wa.y,
+    sw = new bw({
+        width: 480,
+        height: 640,
+        x: p.x,
+        y: p.y,
         show: false,
         frame: false,
         transparent: true,
+        backgroundColor: '#00000000',
         resizable: false,
         movable: false,
         skipTaskbar: true,
         focusable: true,
-        parent: win,
+        parent: host,
         webPreferences: {
             preload: path.join(root, 'assets', 'ctsxpl.js'),
             contextIsolation: true,
@@ -231,45 +321,19 @@ const openset = async () => {
         }
     });
 
-    setw.webContents.on('context-menu', (e) => e.preventDefault());
-    setw.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-    setw.webContents.on('did-fail-load', closeset);
-    setw.on('blur', closeset);
-    setw.webContents.on('before-input-event', (e, i) => {
-        if (i.type === 'keyDown' && i.key === 'Escape') closeset();
+    sw.webContents.on('context-menu', (e) => e.preventDefault());
+    sw.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    sw.webContents.on('did-fail-load', () => ds());
+    sw.webContents.on('before-input-event', (e, i) => {
+        if (i.type === 'keyDown' && i.key === 'Escape') ds();
     });
 
-    setw.loadFile(path.join(root, 'assets', 'contextsettings.html'));
-
-    setw.webContents.once('did-finish-load', () => {
-        if (!setw || setw.isDestroyed()) return;
-        setw.webContents.executeJavaScript(mez).then((sz) => {
-            if (!setw || setw.isDestroyed()) return;
-            if (!win || win.isDestroyed() || !setan) { closeset(); return; }
-
-            const ww = Math.max(1, Math.round(Array.isArray(sz) ? sz[0] : 1));
-            const wh = Math.max(1, Math.round(Array.isArray(sz) ? sz[1] : 1));
-            const ox = Array.isArray(sz) ? Math.round(sz[2] || 0) : 0;
-            const oy = Array.isArray(sz) ? Math.round(sz[3] || 0) : 0;
-
-            const wa2 = screen.getDisplayMatching(win.getBounds()).workArea;
-            let x = setan.x - ox;
-            let y = setan.b + 4 - oy;
-
-            if (y + wh > wa2.y + wa2.height) y = setan.t - wh - 4 - oy;
-            if (x + ww > wa2.x + wa2.width) x = wa2.x + wa2.width - ww;
-            if (y < wa2.y) y = wa2.y;
-            if (x < wa2.x) x = wa2.x;
-
-            setw.setBounds({ x: Math.round(x), y: Math.round(y), width: ww, height: wh });
-            setw.show();
-            setw.focus();
-        }).catch(() => closeset());
-    });
+    sw.loadFile(path.join(root, 'assets', 'contextsettings.html'));
+    sw.on('blur', () => ds());
 };
 
-const make = () => {
-    win = new bw({
+const mk = (su) => {
+    const win = new bw({
         width: 1100,
         height: 700,
         minWidth: 384,
@@ -292,13 +356,26 @@ const make = () => {
         }
     });
 
+    wins.add(win);
+
+    if (su) {
+        win.webContents.once('did-finish-load', () => {
+            if (!win.isDestroyed()) win.webContents.send('openurl', su, true);
+        });
+    }
+
     win.loadFile(path.join(root, 'index.html'));
     win.once('ready-to-show', () => win.show());
 
     win.webContents.on('context-menu', (e) => e.preventDefault());
 
-    win.webContents.on('will-attach-webview', (e, wp) => {
-        delete wp.preload;
+    win.webContents.on('will-attach-webview', (e, wp, params) => {
+        const src = params && params.src ? params.src : '';
+        if (src.indexOf('frame://settings') === 0 || src.indexOf('frame://history') === 0 || src.indexOf('frame://downloads') === 0) {
+            wp.preload = path.join(root, 'assets', 'setpl.js');
+        } else {
+            delete wp.preload;
+        }
         wp.nodeIntegration = false;
         wp.contextIsolation = true;
         wp.sandbox = true;
@@ -309,16 +386,22 @@ const make = () => {
         return { action: 'deny' };
     });
 
-    win.on('maximize', send);
-    win.on('unmaximize', send);
-    win.on('minimize', () => { closectx(); closeset(); });
-    win.on('closed', () => { closectx(); closeset(); win = null; });
+    win.on('maximize', () => sm(win));
+    win.on('unmaximize', () => sm(win));
+    win.on('minimize', () => { dc(); ds(); });
+    win.on('closed', () => {
+        wins.delete(win);
+        if (co === win) dc();
+        if (so === win) ds();
+    });
+
+    return win;
 };
 
 app.on('web-contents-created', (e, c) => {
     if (c.getType() !== 'webview') return;
     c.on('dom-ready', () => {
-        const css = sb();
+        const css = scs();
         if (!css) return;
         c.executeJavaScript(det).then((res) => {
             if (!res || res.site) return;
@@ -327,72 +410,243 @@ app.on('web-contents-created', (e, c) => {
             c.insertCSS(css, { cssOrigin: 'user' });
         }).catch(() => {});
     });
-    c.on('context-menu', (ev, params) => { openctx(c, params); });
-    c.on('did-start-navigation', closectx);
+    c.on('context-menu', (ev, params) => { oc(c, params); });
+    c.on('did-start-navigation', () => dc());
+    c.on('did-navigate', (ev, u) => {
+        hc[c.id] = u;
+        had(u);
+    });
+    c.on('did-navigate-in-page', (ev) => {
+        if (!ev.isMainFrame) return;
+        hc[c.id] = ev.url;
+        had(ev.url);
+    });
+    c.on('page-title-updated', (ev) => {
+        hmt(hc[c.id], 'title', ev.title);
+    });
+    c.on('page-favicon-updated', (ev) => {
+        hmt(hc[c.id], 'fav', ev.favicons && ev.favicons[0] ? ev.favicons[0] : '');
+    });
     c.setWindowOpenHandler(({ url }) => {
         if (/^(https?|frame):\/\//i.test(url)) c.loadURL(url);
         return { action: 'deny' };
     });
 });
 
-ipc.on('min', () => win?.minimize());
-ipc.on('max', () => {
-    if (!win) return;
-    win.isMaximized() ? win.unmaximize() : win.maximize();
+ipc.on('min', (e) => {
+    const w = bw.fromWebContents(e.sender);
+    if (w) w.minimize();
 });
-ipc.on('close', () => win?.close());
-ipc.handle('ismax', () => win?.isMaximized() ?? false);
-ipc.on('ctxact', (e, id) => doact(id));
-ipc.on('ctxclose', closectx);
+
+ipc.on('max', (e) => {
+    const w = bw.fromWebContents(e.sender);
+    if (!w) return;
+    w.isMaximized() ? w.unmaximize() : w.maximize();
+});
+
+ipc.on('close', (e) => {
+    const w = bw.fromWebContents(e.sender);
+    if (w) w.close();
+});
+
+ipc.handle('ismax', (e) => {
+    const w = bw.fromWebContents(e.sender);
+    return w ? w.isMaximized() : false;
+});
+
+ipc.on('setopen', (e) => {
+    const w = bw.fromWebContents(e.sender);
+    if (w) os(w);
+});
+
+ipc.on('ctxact', (e, id) => da(id));
+ipc.on('ctxclose', () => dc());
+
 ipc.on('ctxready', (e) => {
-    if (!ctxw || ctxw.isDestroyed() || e.sender !== ctxw.webContents) return;
-    ctxw.webContents.send('ctxitems', ctxitems);
+    if (!cw || cw.isDestroyed() || e.sender !== cw.webContents) return;
+    cw.webContents.send('ctxdata', { items: cit });
 });
-ipc.on('ctxsize', (e, w, h, ox, oy) => {
-    if (!ctxw || ctxw.isDestroyed() || e.sender !== ctxw.webContents) return;
-    if (!win || win.isDestroyed()) { closectx(); return; }
+
+ipc.on('ctxsize', (e, w, h) => {
+    if (!cw || cw.isDestroyed() || e.sender !== cw.webContents) return;
+    const ref = co && !co.isDestroyed() ? co : bw.getFocusedWindow();
+    if (!ref) { dc(); return; }
+    const wa = screen.getDisplayMatching(ref.getBounds()).workArea;
     const ww = Math.max(1, Math.round(w));
     const wh = Math.max(1, Math.round(h));
-    const disp = screen.getDisplayMatching(win.getBounds());
-    const wa = disp.workArea;
-    let x = ctxx - Math.round(ox || 0);
-    let y = ctxy - Math.round(oy || 0);
-    if (x + ww > wa.x + wa.width) x = wa.x + wa.width - ww;
-    if (y + wh > wa.y + wa.height) y = wa.y + wa.height - wh;
-    if (x < wa.x) x = wa.x;
-    if (y < wa.y) y = wa.y;
-    ctxw.setBounds({ x: Math.round(x), y: Math.round(y), width: ww, height: wh });
-    ctxw.show();
-    ctxw.focus();
+    const p = cl(cx, cy, ww, wh, wa);
+    cw.setBounds({ x: p[0], y: p[1], width: ww, height: wh });
+    cw.show();
+    cw.focus();
 });
-ipc.on('setopen', openset);
-ipc.on('setclose', closeset);
+
+ipc.on('setclose', () => ds());
+
+ipc.on('setready', (e) => {
+    if (!sw || sw.isDestroyed() || e.sender !== sw.webContents) return;
+});
+
+ipc.on('setsize', (e, w, h) => {
+    if (!sw || sw.isDestroyed() || e.sender !== sw.webContents) return;
+    const ref = so && !so.isDestroyed() ? so : bw.getFocusedWindow();
+    if (!ref) { ds(); return; }
+    const wa = screen.getDisplayMatching(ref.getBounds()).workArea;
+    const ww = Math.max(1, Math.round(w));
+    const wh = Math.max(1, Math.round(h));
+    let y = sy + 4;
+    if (y + wh > wa.y + wa.height) y = sy - wh;
+    const p = cl(sx, y, ww, wh, wa);
+    sw.setBounds({ x: p[0], y: p[1], width: ww, height: wh });
+    sw.show();
+    sw.focus();
+});
+
+ipc.on('setnewtab', (e) => {
+    if (!sw || sw.isDestroyed() || e.sender !== sw.webContents) return;
+    const o = so;
+    ds();
+    if (o && !o.isDestroyed()) o.webContents.send('newtab');
+});
+
+ipc.on('setnewwin', (e) => {
+    if (!sw || sw.isDestroyed() || e.sender !== sw.webContents) return;
+    ds();
+    mk();
+});
+
+ipc.on('setdownl', (e) => {
+    if (!sw || sw.isDestroyed() || e.sender !== sw.webContents) return;
+    const o = so;
+    ds();
+    if (o && !o.isDestroyed()) o.webContents.send('openurl', 'frame://downloads', false);
+});
+
+ipc.on('setpage', (e, name) => {
+    if (!sw || sw.isDestroyed() || e.sender !== sw.webContents) return;
+    const o = so;
+    ds();
+    if (o && !o.isDestroyed() && pg[name]) o.webContents.send('openurl', 'frame://' + name, false);
+});
+
+ipc.handle('setget', () => {
+    try {
+        return JSON.parse(fs.readFileSync(sf(), 'utf8'));
+    } catch {
+        return {};
+    }
+});
+
+ipc.handle('setput', (e, s) => {
+    try {
+        fs.writeFileSync(sf(), JSON.stringify(s || {}));
+    } catch {}
+    hon = !!(s && s.history);
+    return true;
+});
+
+ipc.handle('setpick', async (e) => {
+    const w = bw.fromWebContents(e.sender);
+    const r = await dialog.showOpenDialog(w, { properties: ['openDirectory'] });
+    if (r.canceled || !r.filePaths.length) return null;
+    return r.filePaths[0];
+});
+
+ipc.handle('hget', () => harr.slice().reverse());
+
+ipc.handle('hdel', (e, id) => {
+    harr = harr.filter((r) => r.id !== id);
+    hwr();
+    return true;
+});
+
+ipc.handle('hclr', () => {
+    harr = [];
+    hwr();
+    return true;
+});
+
+ipc.on('hopn', (e, u) => {
+    const w = bw.fromWebContents(e.sender);
+    const host = w && w.getOwnerBrowserWindow ? w.getOwnerBrowserWindow() : null;
+    if (host && !host.isDestroyed()) host.webContents.send('openurl', u, false);
+});
+
+ipc.handle('dlget', () => darr.slice().reverse());
+
+ipc.handle('dlcnc', (e, id) => {
+    const it = dmap.get(id);
+    if (it) it.cancel();
+    return true;
+});
+
+ipc.handle('dlshw', (e, id) => {
+    const r = darr.find((x) => x.id === id);
+    if (r && r.pa) shell.showItemInFolder(r.pa);
+    return true;
+});
 
 app.on('second-instance', () => {
-    if (!win) return;
-    closectx();
-    closeset();
-    if (win.isMinimized()) win.restore();
-    win.focus();
+    const w = wins.values().next().value;
+    if (!w) return;
+    dc();
+    ds();
+    if (w.isMinimized()) w.restore();
+    w.focus();
 });
 
 app.whenReady().then(() => {
     menu.setApplicationMenu(null);
+    hld();
+
     const ses = session.fromPartition('persist:frame');
+
+    ses.on('will-download', (e, item, wc) => {
+        const id = String(++did);
+        const rc = {
+            id: id,
+            url: item.getURL(),
+            name: item.getFilename(),
+            pa: item.getSavePath(),
+            st: item.getState(),
+            pr: item.getProgress(),
+            rb: item.getReceivedBytes(),
+            tb: item.getTotalBytes(),
+            ti: item.getStartTime()
+        };
+        darr.push(rc);
+        dmap.set(id, item);
+        item.on('updated', () => {
+            rc.st = item.getState();
+            rc.pr = item.getProgress();
+            rc.rb = item.getReceivedBytes();
+            rc.tb = item.getTotalBytes();
+            rc.pa = item.getSavePath();
+        });
+        item.on('done', (ev, state) => {
+            rc.st = state;
+            rc.pr = item.getProgress();
+            rc.rb = item.getReceivedBytes();
+            rc.tb = item.getTotalBytes();
+            rc.pa = item.getSavePath();
+        });
+    });
+
     ses.protocol.handle('frame', (req) => {
         const u = new URL(req.url);
-        if (u.host !== 'home') return new Response('', { status: 404 });
+        if (!pg[u.host]) return new Response('', { status: 404 });
         const base = path.join(root, 'assets');
         let rel = u.pathname.replace(/^\/+/, '');
         try { rel = decodeURIComponent(rel); } catch { return new Response('', { status: 400 }); }
-        if (!rel) rel = 'home.html';
+        if (!rel) rel = pg[u.host];
         const file = path.join(base, rel);
         if (!file.startsWith(base)) return new Response('', { status: 403 });
         return net.fetch(pf(file).toString()).catch(() => new Response('', { status: 404 }));
     });
-    make();
+
+    mk();
+
     app.on('activate', () => {
-        if (bw.getAllWindows().length === 0) make();
+        if (wins.size === 0) mk();
     });
 });
 
